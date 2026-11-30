@@ -82,7 +82,7 @@ namespace DaJet.Http.Server
                 }
                 else if (reader.TokenType == JsonTokenType.StartObject)
                 {
-                    throw new JsonException($"Property '{name}' has unsupported type '{property.Type}'.");
+                    throw new JsonException($"Property '{name}' of type '{property.Type}' got invalid object value.");
                 }
                 else
                 {
@@ -100,7 +100,7 @@ namespace DaJet.Http.Server
             {
                 throw new JsonException($"Property '{name}' of type '{declared}' got invalid boolean value.");
             }
-
+            
             if (reader.TokenType == JsonTokenType.True)
             {
                 target.SetValue(name, true);
@@ -163,7 +163,7 @@ namespace DaJet.Http.Server
             }
 
             string value = reader.GetString();
-
+            
             if (declared.IsString)
             {
                 target.SetValue(name, value);
@@ -176,7 +176,7 @@ namespace DaJet.Http.Server
                 }
                 else
                 {
-                    throw new JsonException($"Property '{name}' of type 'datetime' got invalid value.");
+                    throw new JsonException($"Property '{name}' of type '{declared}' got invalid string value.");
                 }
             }
             else if (declared.IsUuid)
@@ -187,7 +187,7 @@ namespace DaJet.Http.Server
                 }
                 else
                 {
-                    throw new JsonException($"Property '{name}' of type 'uuid' got invalid value.");
+                    throw new JsonException($"Property '{name}' of type '{declared}' got invalid string value.");
                 }
             }
             else if (declared.IsEntity)
@@ -198,7 +198,7 @@ namespace DaJet.Http.Server
                 }
                 else
                 {
-                    throw new JsonException($"Property '{name}' of type 'entity' got invalid value.");
+                    throw new JsonException($"Property '{name}' of type '{declared}' got invalid string value.");
                 }
             }
             else if (declared.IsBinary)
