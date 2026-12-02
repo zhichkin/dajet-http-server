@@ -150,7 +150,16 @@ namespace DaJet.Http.Server
                 return NotFound($"Объект метаданных '{code}' не найден в базе данных '{database}'.");
             }
 
-            string json = JsonSerializer.Serialize(entity, JsonOptions);
+            string json;
+
+            if (entity.DbName.StartsWith("_Enum", StringComparison.OrdinalIgnoreCase))
+            {
+                json = GetEnumerationDefinition(in provider, $"{MetadataNames.Enumeration}.{entity.Name}", in entity);
+            }
+            else
+            {
+                json = JsonSerializer.Serialize(entity, JsonOptions);
+            }
 
             return Content(json);
         }
@@ -165,15 +174,26 @@ namespace DaJet.Http.Server
                 return NotFound($"База данных '{database}' не найдена на сервере DaJet.");
             }
 
-            EntityDefinition entity = provider.GetMetadataObject($"{type}.{name}");
+            string fullName = $"{type}.{name}";
+
+            EntityDefinition entity = provider.GetMetadataObject(in fullName);
 
             if (entity is null)
             {
-                return NotFound($"Объект метаданных '{type}.{name}' не найден в базе данных '{database}'.");
+                return NotFound($"Объект метаданных '{fullName}' не найден в базе данных '{database}'.");
             }
 
-            string json = JsonSerializer.Serialize(entity, JsonOptions);
+            string json;
 
+            if (MetadataNames.Enumeration.Equals(type, StringComparison.Ordinal))
+            {
+                json = GetEnumerationDefinition(in provider, in fullName, in entity);
+            }
+            else
+            {
+                json = JsonSerializer.Serialize(entity, JsonOptions);
+            }
+            
             return Content(json);
         }
 
@@ -199,6 +219,26 @@ namespace DaJet.Http.Server
             string json = JsonSerializer.Serialize(names, JsonOptions);
 
             return Content(json);
+        }
+
+        private string GetEnumerationDefinition(in MetadataProvider provider, in string fullName, in EntityDefinition entity)
+        {
+            ObjectDefinition metadata = new()
+            {
+                Uuid = entity.Uuid,
+                Name = entity.Name,
+                DbName = entity.DbName,
+                Properties = entity.Properties
+            };
+
+            Dictionary<string, Guid> values = provider.GetEnumerationValues(in fullName);
+
+            if (values is not null)
+            {
+                metadata.Values = values;
+            }
+
+            return JsonSerializer.Serialize(metadata, JsonOptions);
         }
     }
 }
