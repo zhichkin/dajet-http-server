@@ -16,7 +16,7 @@ namespace DaJet.Http.Model
     public sealed class TranspileResult
     {
         [JsonPropertyName("database")]
-        public bool Database { get; set; }
+        public string Database { get; set; } = string.Empty;
 
         [JsonPropertyName("dialect")]
         public string Dialect { get; set; } = string.Empty;
