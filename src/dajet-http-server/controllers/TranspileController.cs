@@ -265,7 +265,9 @@ namespace DaJet.Http.Server
 
             ContentResult content = Content(json, "application/json", Encoding.UTF8);
 
-            content.StatusCode = (int)HttpStatusCode.OK;
+            content.StatusCode = response.Success
+                        ? (int)HttpStatusCode.OK
+                        : (int)HttpStatusCode.BadRequest;
 
             return content;
         }
